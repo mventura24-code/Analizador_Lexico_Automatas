@@ -1,0 +1,128 @@
+package com.mv.analizadorlexico;
+
+import java_cup.runtime.*;
+
+parser code {:
+ 
+ public static int erroresSintacticos = 0;
+
+  public static void registrarError() {
+    erroresSintacticos++;
+  }
+
+  public static int getErroresSintacticos() {
+    return erroresSintacticos;
+  }
+
+  public static int asignacionesValidas = 0;
+  public static int asignacionesInvalidas = 0;  
+  public static int parametrosValidos = 0;
+  public static int parametrosInvalidos = 0;
+  public static int ifValidos = 0;
+  public static int ifInValidos = 0;  
+  public static int doValidos = 0;
+  public static int doInvalidos = 0;
+  public static int condicionesValidas = 0;
+  public static int condicionesInvalidas = 0;  
+:}
+
+// Terminales
+terminal FUNCION, FIN_FUNCION;
+terminal PARAMETROS, FIN_PARAMETROS;
+terminal CODIGO, FIN_CODIGO;
+terminal IF, FIN_IF;
+terminal DO, FIN_DO;
+terminal CONDICION, FIN_CONDICION;
+terminal IGUAL, MAYOR, MENOR, AND, OR;
+terminal COMA, PUNTOYCOMA;
+terminal ID, NUM;
+terminal SUMA, RESTA, MULT, DIV;
+terminal PAR_IZQ, PAR_DER;
+terminal LLAVE_IZQ, LLAVE_DER;
+terminal ERROR;
+
+// No terminales
+non terminal programa, funcion, parametros, lista_parametros;
+non terminal codigo, lista_instrucciones, instruccion, asignacion;
+non terminal condicion, expresion, expresion_logica, comparador;
+non terminal parametro;
+non terminal expresion_simple;
+
+// Precedencia
+precedence left OR;
+precedence left AND;
+precedence left SUMA, RESTA;
+precedence left MULT, DIV;
+
+// No terminal inicial
+start with programa;
+
+// Reglas de producción
+
+programa ::= funcion
+           | programa funcion
+           | error FUNCION {: System.err.println("Error sintáctico en programa"); registrarError(); :};
+
+funcion ::= FUNCION parametros codigo FIN_FUNCION
+          | error FIN_FUNCION {: System.err.println("Error sintáctico en función"); registrarError(); :};
+
+lista_parametros ::= parametro
+             | lista_parametros COMA parametro;
+
+parametro ::= ID {: parametrosValidos++;
+                System.out.println("Contador parámetro válido: ID"); :}
+            | NUM {: parametrosInvalidos++;
+                System.out.println("Contador parámetro inválido: NUM"); :};
+
+parametros ::= PARAMETROS lista_parametros FIN_PARAMETROS
+             | error FIN_PARAMETROS {: 
+                 System.err.println("Error sintáctico en parámetros"); 
+                 registrarError(); 
+             :};
+
+codigo ::= CODIGO lista_instrucciones FIN_CODIGO
+         | error FIN_CODIGO {: System.err.println("Error sintáctico en bloque de código"); registrarError(); :};
+
+lista_instrucciones ::= instruccion
+                      | lista_instrucciones instruccion;
+
+instruccion ::= asignacion
+              | IF condicion codigo FIN_IF
+              | DO codigo condicion FIN_DO
+              | error FIN_IF {: System.err.println("Error sintáctico en IF"); registrarError(); :}
+              | error FIN_DO {: System.err.println("Error sintáctico en DO"); registrarError(); :};
+
+asignacion ::= ID IGUAL expresion PUNTOYCOMA {: asignacionesValidas++; :}
+                | error PUNTOYCOMA {: 
+                 System.err.println("Error sintáctico en asignación"); 
+                 registrarError(); 
+             :};
+
+
+condicion ::= CONDICION expresion_logica FIN_CONDICION
+            | error FIN_CONDICION {: System.err.println("Error sintáctico en condición");
+                registrarError(); 
+            :};
+
+expresion_simple ::= ID
+                   | NUM
+                   | PAR_IZQ expresion PAR_DER;
+
+expresion ::= expresion SUMA expresion
+            | expresion RESTA expresion
+            | expresion MULT expresion
+            | expresion DIV expresion
+//            | ID
+//            | NUM
+            | expresion_simple
+            | error {: System.err.println("Error sintáctico en expresión"); registrarError(); :};
+
+expresion_logica ::= expresion_simple comparador expresion_simple
+                   | expresion_logica AND expresion_logica
+                   | expresion_logica OR expresion_logica
+                   | PAR_IZQ expresion_logica PAR_DER
+                   | error {: System.err.println("Error sintáctico en expresión lógica");
+                       registrarError(); 
+                   :};
+comparador ::= MAYOR
+             | MENOR;

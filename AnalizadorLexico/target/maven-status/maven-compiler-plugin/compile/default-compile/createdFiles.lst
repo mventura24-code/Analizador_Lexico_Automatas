@@ -1,0 +1,5 @@
+com\mv\analizadorlexico\Lexer.class
+com\mv\analizadorlexico\Main.class
+com\mv\analizadorlexico\Parser.class
+com\mv\analizadorlexico\Parser$CUP$Parser$actions.class
+com\mv\analizadorlexico\sym.class

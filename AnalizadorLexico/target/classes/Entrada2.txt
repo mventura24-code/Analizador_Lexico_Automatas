@@ -1,0 +1,21 @@
+<funcion>
+<parametros>a, b, c</parametros>
+<codigo>
+a = 10;
+b = 20;
+c = a;
+d = +;
+<if>
+<condicion>a > b &&</condicion>  <!-- Condición mal formada (termina en &&) -->
+<codigo>
+resultado = 1;
+</codigo>
+</if>
+<do>
+<codigo>
+contador = contador + 1;
+</codigo>
+<condicion>contador < 100</condicion>
+</do>
+</codigo>
+</funcion>
